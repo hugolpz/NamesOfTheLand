@@ -34,7 +34,7 @@
       <ul id="audio-list" class="list-group">
         <!-- Audio items will be dynamically added here -->
         <li id="audio-list-placeholder" class="list-group-item text-muted">
-          Aucun élément audio. Essayez une recherche ou attendez le chargement.
+          Attendez le chargement puis essayez une recherche.
         </li>
       </ul>
     </div>
@@ -109,7 +109,7 @@ function filterList() {
         li.querySelector("wave-audio-path-player")?.getAttribute("src") ||
         ""
       ).toLowerCase();
-      const match = !q || title.includes(q) || audio.includes(q);
+      const match = !q || title.includes(q);
       li.style.display = match ? "" : "none";
     });
 }
@@ -120,8 +120,16 @@ function updatePlaceholderVisibility() {
   placeholder.style.display = realItems > 0 ? "none" : "";
 }
 
-// --- Sample data ---
-var data = [
+function dedupeById(arr) {
+  const keys = arr.map(item => (item.id.value.split('/').pop()));
+  arrOfFirsts = arr.filter((item, idx) => {
+    const key = keys[idx];
+    return keys.indexOf(key) === idx;
+  });
+  return arrOfFirsts;
+}
+// --- Sample data (not used) ---
+var sample = [
   { "toponymLanguageLocal": "Artés d'Anson", "audio": "", "filepathMp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a1/LL-Q117707514_%28oci-whistled%29-Univ%C3%B2c64-Art%C3%A9s_d%27Asson.wav/LL-Q117707514_%28oci-whistled%29-Univ%C3%B2c64-Art%C3%A9s_d%27Asson.wav.mp3" },
   { "toponymLanguageLocal": "Lobier de Baish", "audio": "", "filepathMp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0b/LL-Q117707514_%28oci-whistled%29-Univ%C3%B2c64-Lobier_de_Baish.wav/LL-Q117707514_%28oci-whistled%29-Univ%C3%B2c64-Lobier_de_Baish.wav.mp3" },
   { "toponymLanguageLocal": "Artés d'Anson", "audio": "", "filepathMp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a1/LL-Q117707514_%28oci-whistled%29-Univ%C3%B2c64-Art%C3%A9s_d%27Asson.wav/LL-Q117707514_%28oci-whistled%29-Univ%C3%B2c64-Art%C3%A9s_d%27Asson.wav.mp3" },
@@ -133,8 +141,12 @@ var data = [
 const languageQid = getUrlParameter("languageQid") || "Q117707514";
 const urlSearch = getUrlParameter("search") || "";
 // Prefill from URL parameter "search" if present
-const input = document.getElementById("filter-input");
-input.value = urlSearch;
+let input = document.getElementById("filter-input");
+    input.value = urlSearch;
+let listEl = document.getElementById("audio-list");
+
+// Manage placeholder visibility (hide when list has real items)
+const placeholder = document.getElementById("audio-list-placeholder");
 
 // --- SPARQL query ---
 // SPARQL query to fetch village data from Wikidata
@@ -184,7 +196,9 @@ fetch(
   .then((data) => {
     var arr = data.results.bindings;
     console.log(data);
-    var clean = arr.filter((item) => item.coord.value.includes("Point("));
+    // Keep only items with Point(...) coordinates
+    var clean = dedupeById(arr.filter((item) => item.coord.value.includes("Point(")));
+    // Remove duplicates (by Wikidata entity id ?id if available)
     var villagesData = clean.map((item) => ({
       toponymLanguageLocal: item.idLabel.value, // Ex: Occitan toponym
       toponymLanguageMacro: item.idLabel.value, // Ex: French toponym
@@ -216,18 +230,11 @@ fetch(
     clearTimeout(timeout);
     timeout = setTimeout(filterList, 150);
   });
-
-  // Manage placeholder visibility (hide when list has real items)
-  const listEl = document.getElementById("audio-list");
-  const placeholder = document.getElementById("audio-list-placeholder");
-
   // Re-run filter and update placeholder when items are added dynamically
-  if (listEl) {
-    new MutationObserver(() => {
-      updatePlaceholderVisibility();
-      filterList();
-    }).observe(listEl, { childList: true });
-  }
+  new MutationObserver(() => {
+    updatePlaceholderVisibility();
+    filterList();
+  }).observe(listEl, { childList: true });
 
   // Run initial filter and placeholder update so prefilled search is applied immediately
   updatePlaceholderVisibility();
@@ -238,6 +245,7 @@ fetch(
     updatePlaceholderVisibility();
     filterList();
   };
+
 })();
 </script>
 
