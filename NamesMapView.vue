@@ -1,11 +1,12 @@
 <template>
   <div id="names-map">
-    <div v-if="error" class="alert alert-error">{{ error }}</div>
-    <div v-else-if="loading" class="alert alert-info">Loading toponyms…</div>
+    <div v-if="error" id="names-map-error" class="alert alert-error">{{ error }}</div>
+    <div v-else-if="loading" id="names-map-loading" class="alert alert-info">Loading toponyms…</div>
     <div id="names-map-canvas" class="relative">
       <div ref="mapEl" class="names-map" role="application" aria-label="Map of toponyms"></div>
       <aside
         v-if="selected"
+        id="names-map-selected"
         class="card absolute bottom-4 left-4 z-[1000] w-72 max-w-[calc(100%-2rem)] p-4"
       >
         <div class="mb-2 flex items-start justify-between gap-2">
@@ -16,7 +17,7 @@
       </aside>
     </div>
 
-    <section class="mt-8 grid gap-8 lg:grid-cols-2">
+    <section id="names-map-about" class="mt-8 grid gap-8 lg:grid-cols-2">
       <div>
         <h2 class="mb-2">Toponyms in whistled Occitan</h2>
         <p class="prose mb-6">
@@ -32,7 +33,7 @@
 
       <div>
         <h2 class="mb-2">Communications</h2>
-        <ul class="prose mb-4 grid gap-3">
+        <ul id="names-map-communications" class="prose mb-4 grid gap-3">
           <li v-for="c in communications" :key="c.title">
             {{ c.authors }}. <em>{{ c.title }}</em
             >. {{ c.venue }}.
@@ -44,7 +45,7 @@
         </ul>
 
         <h3 class="mb-2 text-base">In the press</h3>
-        <ul class="prose grid gap-2">
+        <ul id="names-map-press" class="prose grid gap-2">
           <li v-for="m in press" :key="m.url">
             <a :href="m.url" target="_blank" rel="noopener">{{ m.title }}</a>
           </li>

@@ -1,11 +1,11 @@
 <template>
   <div id="names-list">
     <input id="names-list-filter" v-model="query" type="search" class="field mb-4 max-w-md" placeholder="Filter the list (e.g. a name)" aria-label="Filter toponyms" />
-    <div v-if="loading" class="alert alert-info">Loading toponyms…</div>
-    <div v-else-if="error" class="alert alert-error">{{ error }}</div>
+    <div v-if="loading" id="names-list-loading" class="alert alert-info">Loading toponyms…</div>
+    <div v-else-if="error" id="names-list-error" class="alert alert-error">{{ error }}</div>
     <p v-else class="mb-2 text-sm text-secondary">{{ filtered.length }} of {{ toponyms.length }} toponyms</p>
     <ul id="names-list-items" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <li v-for="t in filtered" :key="t.qid" class="card p-3">
+      <li v-for="t in filtered" :id="`names-list-${t.qid.toLowerCase()}`" :key="t.qid" class="card p-3">
         <h3 class="mb-2 text-base">{{ t.name }}</h3>
         <ToponymPlayer :src="t.audioUrl" />
       </li>

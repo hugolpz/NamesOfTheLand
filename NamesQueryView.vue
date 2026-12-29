@@ -21,7 +21,7 @@
       </li>
     </ol>
 
-    <div class="alert alert-warning mb-6" role="note">
+    <div id="names-query-note" class="alert alert-warning mb-6" role="note">
       <strong>Only places already named in your language show up.</strong> The query returns the
       Wikidata items that have a <em>label in your language</em>. If the result is empty or short,
       add those labels on Wikidata first.
@@ -29,6 +29,7 @@
 
     <form id="names-query-form" class="mb-6 grid gap-4 sm:grid-cols-2" @submit.prevent>
       <EntitySearch
+        id="names-query-form-language"
         v-model="local"
         label="Language to record"
         filter="language"
@@ -36,6 +37,7 @@
         placeholder="e.g. Occitan"
       />
       <EntitySearch
+        id="names-query-form-macro-language"
         v-model="macro"
         label="Larger language (optional)"
         filter="language"
@@ -43,6 +45,7 @@
         placeholder="e.g. French"
       />
       <EntitySearch
+        id="names-query-form-area"
         v-model="area"
         label="Administrative area"
         filter="location"
@@ -52,7 +55,7 @@
       <fieldset class="sm:col-span-2">
         <legend class="mb-1 text-sm font-semibold">Result</legend>
         <label v-for="v in variants" :key="v.value" class="mr-4 inline-flex items-center gap-2">
-          <input v-model="variant" type="radio" name="variant" :value="v.value" /> {{ v.label }}
+          <input :id="`names-query-form-variant-${v.value}`" v-model="variant" type="radio" name="variant" :value="v.value" /> {{ v.label }}
         </label>
       </fieldset>
     </form>

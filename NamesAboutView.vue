@@ -1,6 +1,6 @@
 <template>
   <div id="names-about" class="grid gap-8 lg:grid-cols-2">
-    <section>
+    <section id="names-about-projects">
       <h2 class="mb-2">Projects involved</h2>
       <ul class="mb-6 grid gap-3">
         <li v-for="p in projects" :key="p.url" class="card flex items-center gap-4 p-3">
@@ -13,7 +13,7 @@
       </ul>
     </section>
 
-    <section>
+    <section id="names-about-team">
       <h2 class="mb-2">Behind the project</h2>
       <ul class="prose grid gap-3">
         <li>
